@@ -16,7 +16,6 @@
     "@upstash/ratelimit": "2.2.4",
     "@upstash/redis": "1.41.1",
     "@vercel/blob": "3.0.1",
-    "ai": "7.1.20",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",

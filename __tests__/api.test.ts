@@ -34,7 +34,7 @@ describe('API routes', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     mocks.enforceRateLimit.mockResolvedValue(undefined);
-    process.env.AI_GATEWAY_API_KEY = 'test-key';
+    process.env.ZROUTER_API_KEY = 'zr_testkey_placeholder';
     process.env.BLOB_READ_WRITE_TOKEN = 'vercel_blob_rw_testtoken';
   });
 
@@ -43,7 +43,9 @@ describe('API routes', () => {
     const data = await response.json();
     expect(response.status).toBe(200);
     expect(data.status).toBe('ok');
-    expect(JSON.stringify(data)).not.toContain('test-key');
+    expect(data.services.aiProvider).toBe(true);
+    expect(data.services.webSearch).toBe(true);
+    expect(JSON.stringify(data)).not.toContain('zr_testkey_placeholder');
     expect(JSON.stringify(data)).not.toContain('vercel_blob_rw_testtoken');
   });
 
@@ -79,8 +81,7 @@ describe('API routes', () => {
   });
 
   it('POST /api/check mengembalikan 503 bila AI belum dikonfigurasi', async () => {
-    delete process.env.AI_GATEWAY_API_KEY;
-    delete process.env.VERCEL_OIDC_TOKEN;
+    delete process.env.ZROUTER_API_KEY;
     const response = await check(makeRequest({ text: 'Benarkah X?' }));
     expect(response.status).toBe(503);
     const body = await response.json();

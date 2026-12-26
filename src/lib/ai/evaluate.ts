@@ -1,4 +1,3 @@
-import { Output, generateText } from 'ai';
 import { z } from 'zod';
 import {
   CONFIDENCES,
@@ -8,12 +7,12 @@ import {
   factCheckResultSchema,
   type FactCheckResult,
 } from '@/lib/contracts';
-import { AI_MODEL, hasAiGatewayCredential } from '@/lib/config';
-import { AppError, ERROR_MESSAGES } from '@/lib/errors';
+import { LIMITS } from '@/lib/config';
+import { assertAiConfigured } from '@/lib/ai/provider';
 import { sanitizeUntrustedText } from '@/lib/security';
 import type { EvidenceItem } from '@/lib/search/evidence';
 import type { ClaimExtraction } from './claim-extraction';
-import { aiGateway, modelOptions } from './provider';
+import { structuredChat, type ChatMessage } from './provider';
 
 const assessmentSchema = z.object({
   claim: z.string().min(1).max(1200),
@@ -49,7 +48,8 @@ ATURAN WAJIB:
 - Lima verdict yang diizinkan: benar, salah, sebagian_benar, menyesatkan, belum_terverifikasi.
 - Tingkat keyakinan: rendah, sedang, tinggi. Sertakan alasan singkat yang jujur (bukan persentase ilmiah).
 - Semua teks hasil harus dalam Bahasa Indonesia yang jelas, netral, mudah dipahami, dan tidak menghakimi.
-- Jika ada analisis gambar, gunakan sebagai konteks tambahan, bukan sebagai satu-satunya bukti faktual.`;
+- Jika ada analisis gambar, gunakan sebagai konteks tambahan, bukan sebagai satu-satunya bukti faktual.
+- KELUARKAN HANYA SATU OBJEK JSON VALID SESUAI SKEMA.`;
 
 function buildEvidencePrompt(
   extraction: ClaimExtraction,
@@ -98,36 +98,19 @@ export async function evaluateEvidence(
   evidence: readonly EvidenceItem[],
   hasImage: boolean,
 ): Promise<Assessment> {
-  if (!hasAiGatewayCredential()) {
-    throw new AppError(
-      'SERVICE_NOT_CONFIGURED',
-      503,
-      ERROR_MESSAGES.SERVICE_NOT_CONFIGURED,
-    );
-  }
+  assertAiConfigured();
 
-  try {
-    const result = await generateText({
-      model: aiGateway(AI_MODEL),
-      ...modelOptions(false),
-      system: SYSTEM_PROMPT,
-      prompt: buildEvidencePrompt(extraction, evidence, hasImage),
-      output: Output.object({ schema: assessmentSchema }),
-    });
+  const messages: ChatMessage[] = [
+    { role: 'system', content: SYSTEM_PROMPT },
+    { role: 'user', content: buildEvidencePrompt(extraction, evidence, hasImage) },
+  ];
 
-    const parsed = assessmentSchema.safeParse(result.output);
-    if (!parsed.success) {
-      throw new AppError('INVALID_RESPONSE', 502, ERROR_MESSAGES.INVALID_RESPONSE);
-    }
-    return parsed.data;
-  } catch (error) {
-    if (error instanceof AppError) throw error;
-    const name = error instanceof Error ? error.name : '';
-    if (name === 'NoObjectGeneratedError' || name === 'TypeValidationError') {
-      throw new AppError('INVALID_RESPONSE', 502, ERROR_MESSAGES.INVALID_RESPONSE);
-    }
-    throw error;
-  }
+  return structuredChat({
+    messages,
+    schema: assessmentSchema,
+    schemaName: 'fact_check_assessment',
+    maxTokens: LIMITS.evaluationMaxTokens,
+  });
 }
 
 /**

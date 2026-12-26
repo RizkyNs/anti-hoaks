@@ -69,7 +69,7 @@ function getSigningSecret(): string {
   }
   const material = [
     process.env.BLOB_READ_WRITE_TOKEN,
-    process.env.AI_GATEWAY_API_KEY,
+    process.env.ZROUTER_API_KEY,
     process.env.BLOB_STORE_ID,
     process.env.UPSTASH_REDIS_REST_TOKEN,
   ]

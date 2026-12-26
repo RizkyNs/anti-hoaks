@@ -12,14 +12,12 @@ export interface EvidenceItem {
   snippet: string;
 }
 
-interface RawExaResult {
+interface RawParallelResult {
   title?: unknown;
   url?: unknown;
-  author?: unknown;
-  publishedDate?: unknown;
+  publish_date?: unknown;
+  excerpts?: unknown;
   text?: unknown;
-  summary?: unknown;
-  highlights?: unknown;
 }
 
 function asString(value: unknown, maxLength: number): string {
@@ -44,79 +42,48 @@ function publisherFromDomain(domain: string): string | null {
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
-function unwrapToolOutput(output: unknown): RawExaResult[] {
-  if (!output || typeof output !== 'object') return [];
-  const direct = output as Record<string, unknown>;
-  if (Array.isArray(direct.results)) return direct.results as RawExaResult[];
-  if (direct.value && typeof direct.value === 'object') {
-    const value = direct.value as Record<string, unknown>;
-    if (Array.isArray(value.results)) return value.results as RawExaResult[];
-  }
-  if (direct.output && typeof direct.output === 'object') {
-    return unwrapToolOutput(direct.output);
-  }
-  return [];
-}
-
 /**
- * Satu-satunya sumber URL yang dipercaya adalah hasil tool pencarian AI Gateway.
+ * Satu-satunya sumber URL yang dipercaya adalah hasil tool Parallel Search MCP.
  * Output teks bebas dari model tidak pernah dijadikan sumber.
  */
-export function extractEvidenceFromToolResults(
-  toolResults: readonly unknown[],
-  allowedQueries: readonly string[],
+export function extractEvidenceFromSearchResults(
+  results: readonly unknown[],
+  queries: readonly string[],
 ): EvidenceItem[] {
   const seen = new Set<string>();
   const evidence: EvidenceItem[] = [];
 
-  for (const result of toolResults) {
-    if (!result || typeof result !== 'object') continue;
-    const item = result as Record<string, unknown>;
-    const input = item.input as Record<string, unknown> | undefined;
-    const query =
-      typeof input?.query === 'string'
-        ? asString(input.query, 160)
-        : allowedQueries[0] ?? '';
+  for (const raw of results) {
+    if (!raw || typeof raw !== 'object') continue;
+    const item = raw as RawParallelResult;
+    const url = typeof item.url === 'string' ? item.url.trim() : '';
+    if (!isValidPublicHttpsUrl(url)) continue;
+    const normalizedUrl = url.replace(/#.*$/, '');
+    if (seen.has(normalizedUrl)) continue;
+    seen.add(normalizedUrl);
 
-    for (const raw of unwrapToolOutput(item.output)) {
-      if (!raw || typeof raw !== 'object') continue;
-      const url = typeof raw.url === 'string' ? raw.url.trim() : '';
-      if (!isValidPublicHttpsUrl(url)) continue;
-      const normalizedUrl = url.replace(/#.*$/, '');
-      if (seen.has(normalizedUrl)) continue;
-      seen.add(normalizedUrl);
+    const domain = extractDomain(normalizedUrl);
+    const title = asString(item.title, 300) || domain;
+    const excerpts = Array.isArray(item.excerpts)
+      ? item.excerpts
+          .filter((entry): entry is string => typeof entry === 'string')
+          .map((entry) => asString(entry, 900))
+          .filter(Boolean)
+          .join(' • ')
+      : '';
+    const snippet = (excerpts || asString(item.text, 1400)).slice(0, 1400);
 
-      const domain = extractDomain(normalizedUrl);
-      const title = asString(raw.title, 300) || domain;
-      const author = asString(raw.author, 100);
-      const publisher =
-        author && !author.startsWith('http') ? author : publisherFromDomain(domain);
-
-      const highlights = Array.isArray(raw.highlights)
-        ? raw.highlights
-            .filter((entry): entry is string => typeof entry === 'string')
-            .map((entry) => asString(entry, 400))
-            .filter(Boolean)
-            .join(' • ')
-        : '';
-      const snippet = (
-        highlights ||
-        asString(raw.text, 1400) ||
-        asString(raw.summary, 800)
-      ).slice(0, 1400);
-
-      evidence.push({
-        id: evidence.length + 1,
-        query,
-        title,
-        url: normalizedUrl,
-        publisher,
-        domain,
-        published_at: normalizeDate(raw.publishedDate),
-        snippet,
-      });
-      if (evidence.length >= LIMITS.maxEvidenceItems) return evidence;
-    }
+    evidence.push({
+      id: evidence.length + 1,
+      query: queries[Math.min(evidence.length, queries.length - 1)] ?? queries[0] ?? '',
+      title,
+      url: normalizedUrl,
+      publisher: publisherFromDomain(domain),
+      domain,
+      published_at: normalizeDate(item.publish_date),
+      snippet,
+    });
+    if (evidence.length >= LIMITS.maxEvidenceItems) return evidence;
   }
 
   return evidence;

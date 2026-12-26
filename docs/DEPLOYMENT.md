@@ -47,8 +47,9 @@ vercel blob create-store antihoaks-private --access private --yes
 
 | Variabel | Wajib | Nilai / Catatan |
 | --- | --- | --- |
-| `AI_GATEWAY_API_KEY` | Ya* | Dari Vercel Dashboard → AI Gateway → API Keys. *Bila tidak diisi, runtime dapat memakai OIDC Vercel (`VERCEL_OIDC_TOKEN`) saat terdeploy. |
+| `ZROUTER_API_KEY` | Ya | Kunci `zr_...` dari dashboard zrouter untuk model `subq-savant-1.5`. |
 | `BLOB_READ_WRITE_TOKEN` | Ya untuk upload | Otomatis dari langkah 4 bila mencentang read-write token; atau gunakan OIDC (`BLOB_STORE_ID` + `VERCEL_OIDC_TOKEN`). |
+| `ZROUTER_BASE_URL`, `ZROUTER_MODEL`, `PARALLEL_MCP_URL`, `PARALLEL_MODEL_NAME` | Opsional | Default sudah benar: `https://api.zrouter.dev/v1`, `subq-savant-1.5`, `https://search.parallel.ai/mcp`, `subq-savant-1.5`. Tidak perlu diisi kecuali ingin override. |
 | `UPLOAD_SIGNING_SECRET` | Opsional | String acak ≥16 karakter untuk HMAC binding upload→check. Tanpa ini, kunci diturunkan dari kredensial server. |
 | `UPSTASH_REDIS_REST_URL` | Disarankan | URL REST Upstash Redis untuk rate limit serverless. |
 | `UPSTASH_REDIS_REST_TOKEN` | Disarankan | Token REST Upstash Redis. |
@@ -72,13 +73,13 @@ Klik **Deploy** di Vercel (atau `git push` ke `main` setelah import). Tunggu bui
 
 ## 8. Menguji deployment production
 
-1. `GET https://<domain>/api/health` → `status: "ok"`, `services.aiGateway: true`, `services.blob: true`.
+1. `GET https://<domain>/api/health` → `status: "ok"`, `services.aiProvider: true`, `services.webSearch: true`, `services.blob: true`.
 2. Buka homepage, coba klaim faktual teks saja → pastikan muncul verdict, analisis, dan tautan sumber yang dapat diklik.
 3. Coba upload 1 gambar JPG/PNG/WebP ≤5 MB (termasuk drag & drop, ganti, hapus) lalu periksa teks + gambar → pastikan bagian "Analisis Gambar (Multimodal)" terisi dan blob terhapus (cek di Storage → Browser tidak ada file tersisa).
 4. Coba input non-klaim / opini → harus menghasilkan `BELUM TERVERIFIKASI`.
 5. Coba file >5 MB, MIME palsu, dan file non-gambar → harus ditolak dengan pesan jelas.
 6. Cek `/privacy` dan tampilan mobile/tablet/desktop (tidak ada horizontal overflow).
-7. Pantau pemakaian AI Gateway & Blob di Dashboard Vercel, serta atur spend cap bila diperlukan.
+7. Pantau pemakaian & saldo zrouter, serta Blob/rate limit di Dashboard Vercel.
 
 ## Catatan Penting
 

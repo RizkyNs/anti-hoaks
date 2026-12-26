@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
 import {
-  hasAiGatewayCredential,
+  PARALLEL_MCP_URL,
   hasBlobCredential,
   hasRateLimitCredential,
+  hasZrouterCredential,
 } from '@/lib/config';
 import { getRateLimitMode } from '@/lib/rate-limit';
 
@@ -15,7 +16,8 @@ export async function GET() {
       status: 'ok',
       timestamp: new Date().toISOString(),
       services: {
-        aiGateway: hasAiGatewayCredential(),
+        aiProvider: hasZrouterCredential(),
+        webSearch: Boolean(PARALLEL_MCP_URL),
         blob: hasBlobCredential(),
         rateLimit: hasRateLimitCredential(),
       },

@@ -56,8 +56,8 @@ export function normalizeError(error: unknown): AppError {
     return new AppError('TIMEOUT', 504, ERROR_MESSAGES.TIMEOUT);
   }
   if (
-    lower.includes('ai_gateway_api_key') ||
-    lower.includes('loadapikeyerror') ||
+    lower.includes('zrouter_api_key') ||
+    lower.includes('invalid_api_key') ||
     lower.includes('missing credential')
   ) {
     return new AppError(
@@ -66,10 +66,17 @@ export function normalizeError(error: unknown): AppError {
       ERROR_MESSAGES.SERVICE_NOT_CONFIGURED,
     );
   }
+  if (lower.includes('insufficient_balance') || lower.includes('model_not_found')) {
+    return new AppError(
+      'AI_PROVIDER_ERROR',
+      502,
+      ERROR_MESSAGES.AI_PROVIDER_ERROR,
+    );
+  }
   if (
-    lower.includes('exa') ||
-    lower.includes('search') ||
-    lower.includes('rate_limit')
+    lower.includes('parallel') ||
+    lower.includes('mcp') ||
+    lower.includes('web_search')
   ) {
     return new AppError('SEARCH_FAILED', 502, ERROR_MESSAGES.SEARCH_FAILED);
   }

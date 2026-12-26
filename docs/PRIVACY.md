@@ -9,7 +9,7 @@ AntiHoaks tidak memerlukan akun, tidak memiliki database, dan tidak menyimpan ri
 | Data | Tujuan | Retensi |
 | --- | --- | --- |
 | Teks/input pengguna | Ekstraksi klaim, query pencarian, evaluasi bukti | Hanya dalam memori selama satu permintaan; tidak ditulis ke log |
-| Satu gambar (opsional) | Analisis multimodal oleh HY4.1 Flash | Blob privat sementara, dihapus di `finally`; TTL 1 hari sebagai backup |
+| Satu gambar (opsional) | Analisis multimodal oleh SubQ Savant 1.5 | Blob privat sementara, dihapus di `finally`; TTL 1 hari sebagai backup |
 | Alamat IP | Rate limiting per klien | Sementara di memory (dev) atau Upstash Redis window 1 menit (produksi) |
 
 ## Penyimpanan gambar
@@ -20,12 +20,13 @@ Tidak ada URL gambar arbitrer dari pengguna yang di-fetch oleh backend.
 
 ## Pemroses pihak ketiga
 
-- **Vercel AI Gateway** — model `tencent/hy4.1-flash` dan Exa Web Search.
+- **zrouter** — model multimodal `subq-savant-1.5`.
+- **Parallel Search** — pencarian web aktual (tanpa API key pribadi).
 - **Vercel Blob** — penyimpanan sementara privat.
 - **Upstash Redis** (opsional) — rate limiter serverless; menerima IP untuk pembatasan laju.
 - **Vercel Functions** — menjalankan kode backend di server-side.
 
-Kredensial (`AI_GATEWAY_API_KEY`, `BLOB_READ_WRITE_TOKEN`, `UPSTASH_*`, `UPLOAD_SIGNING_SECRET`) hanya berada di sisi server dan tidak pernah dikirim ke browser atau dicatat dalam respons API.
+Kredensial (`ZROUTER_API_KEY`, `BLOB_READ_WRITE_TOKEN`, `UPSTASH_*`, `UPLOAD_SIGNING_SECRET`) hanya berada di sisi server dan tidak pernah dikirim ke browser atau dicatat dalam respons API.
 
 ## Tidak dilakukan
 

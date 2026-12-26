@@ -12,7 +12,8 @@ Memeriksa ketersediaan API dan status konfigurasi layanan tanpa membocorkan nila
   "status": "ok",
   "timestamp": "2026-12-26T07:00:00.000Z",
   "services": {
-    "aiGateway": true,
+    "aiProvider": true,
+    "webSearch": true,
     "blob": true,
     "rateLimit": false
   },
@@ -136,14 +137,14 @@ Atau:
 | `verdict` | `benar` \| `salah` \| `sebagian_benar` \| `menyesatkan` \| `belum_terverifikasi` |
 | `confidence` | `rendah` \| `sedang` \| `tinggi` |
 | `image_analysis` | Objek bila ada gambar, `null` bila tanpa gambar |
-| `sources[]` | Hanya URL HTTPS publik dari hasil `exaSearch`; maks. 10 |
+| `sources[]` | Hanya URL HTTPS publik dari hasil `web_search` Parallel Search MCP; maks. 10 |
 
 **Error HTTP sebelum stream**
 - `400 VALIDATION_ERROR`, `413` (body > 16 KB)
 - `429 RATE_LIMITED` — melebihi 5 permintaan/menit per IP
-- `503 SERVICE_NOT_CONFIGURED` — AI Gateway / Blob belum dikonfigurasi
+- `503 SERVICE_NOT_CONFIGURED` — `ZROUTER_API_KEY` / Blob belum dikonfigurasi
 
 **Error dalam stream**
-- `AI_PROVIDER_ERROR`, `SEARCH_FAILED`, `INVALID_RESPONSE`, `IMAGE_ERROR`, `TIMEOUT`, `INTERNAL_ERROR`.
+- `AI_PROVIDER_ERROR` (termasuk saldo zrouter habis / model tidak tersedia), `SEARCH_FAILED`, `INVALID_RESPONSE`, `IMAGE_ERROR`, `TIMEOUT`, `INTERNAL_ERROR`.
 
-Bila pencarian gagal seluruhnya, endpoint **tidak** mengembalikan verdict palsu.
+Bila pencarian gagal, endpoint **tidak** mengembalikan verdict palsu.

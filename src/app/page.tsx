@@ -11,7 +11,7 @@ const STEPS = [
     number: '02',
     title: 'AI mencari bukti',
     description:
-      'HY4.1 Flash mengidentifikasi klaim lalu menjalankan pencarian web aktual melalui AI Gateway.',
+      'Model AI mengidentifikasi klaim lalu menjalankan pencarian web aktual dari sumber publik.',
   },
   {
     number: '03',
@@ -88,10 +88,10 @@ export default function HomePage() {
           </div>
           <div className="space-y-3 text-sm leading-relaxed text-muted">
             <p>
-              AntiHoaks memadukan model multimodal Tencent HY4.1 Flash dengan
-              pencarian web aktual. Setiap verdict disusun dari sumber yang
-              benar-benar ditemukan saat pemeriksaan — bukan dari ingatan model
-              atau tautan rekaan.
+              AntiHoaks memadukan model AI multimodal (SubQ Savant 1.5 via
+              zrouter) dengan pencarian web aktual (Parallel Search). Setiap
+              verdict disusun dari sumber yang benar-benar ditemukan saat
+              pemeriksaan — bukan dari ingatan model atau tautan rekaan.
             </p>
             <p>
               Hasil dibagi menjadi lima kategori: Benar, Salah, Sebagian Benar,

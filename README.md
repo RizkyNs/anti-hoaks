@@ -1,6 +1,6 @@
 # AntiHoaks — AI-Powered Fact Checker
 
-Website pemeriksaan fakta berbahasa Indonesia tanpa akun. Pengguna memasukkan klaim, berita, pertanyaan, teks media sosial, dan/atau **satu gambar** (maks. 5 MB), lalu AntiHoaks menjalankan ekstraksi klaim, pencarian web aktual, dan evaluasi bukti menggunakan **Tencent HY4.1 Flash** melalui **Vercel AI Gateway**.
+Website pemeriksaan fakta berbahasa Indonesia tanpa akun. Pengguna memasukkan klaim, berita, pertanyaan, teks media sosial, dan/atau **satu gambar** (maks. 5 MB), lalu AntiHoaks menjalankan ekstraksi klaim, pencarian web aktual (**Parallel Search MCP**), dan evaluasi bukti menggunakan **SubQ Savant 1.5** melalui **zrouter**.
 
 > VPS hanya dipakai sebagai workspace development. Production dijalankan di Vercel.
 
@@ -8,8 +8,8 @@ Website pemeriksaan fakta berbahasa Indonesia tanpa akun. Pengguna memasukkan kl
 
 - Satu kolom pemeriksaan untuk teks, klaim, berita, kutipan, dan info viral.
 - Upload satu gambar (JPG/JPEG/PNG/WebP, maks. 5 MB) dengan drag & drop, preview, ganti, hapus, validasi MIME + magic bytes.
-- Analisis gambar **multimodal asli** (bukan OCR saja) oleh HY4.1 Flash.
-- Web search aktual via `gateway.tools.exaSearch()` (maks. 3 query, maks. 10 sumber).
+- Analisis gambar **multimodal asli** (bukan OCR saja) oleh SubQ Savant 1.5.
+- Web search aktual via Parallel Search MCP (maks. 3 query, maks. 10 sumber, tanpa API key search).
 - Lima verdict: `BENAR`, `SALAH`, `SEBAGIAN BENAR`, `MENYESATKAN`, `BELUM TERVERIFIKASI`.
 - Tingkat keyakinan (Rendah / Sedang / Tinggi) disertai alasan, bukan persentase palsu.
 - Sumber referensi hanya dari hasil pencarian terverifikasi — tidak ada URL rekaan.
@@ -25,9 +25,8 @@ Website pemeriksaan fakta berbahasa Indonesia tanpa akun. Pengguna memasukkan kl
 | React | 19.3.1 |
 | TypeScript | 5.9.3 |
 | Tailwind CSS | 4.3.5 |
-| Vercel AI SDK | `ai` 7.1.20 |
-| Model | `tencent/hy4.1-flash` via Vercel AI Gateway |
-| Web Search | `gateway.tools.exaSearch()` (Exa via AI Gateway) |
+| AI Runtime | zrouter (`https://api.zrouter.dev/v1/chat/completions`), model `subq-savant-1.5`, structured JSON via `z.toJSONSchema` |
+| Web Search | Parallel Search MCP (`https://search.parallel.ai/mcp`, Streamable HTTP) |
 | Vercel Blob | `@vercel/blob` 3.0.1 (Private Store, presigned direct upload) |
 | Zod | 4.6.7 |
 | Rate limit | `@upstash/ratelimit` + `@upstash/redis` |
@@ -62,7 +61,9 @@ Salin `.env.example` ke `.env.local` untuk lokal, atau isi di **Vercel Dashboard
 
 | Variabel | Wajib | Keterangan |
 | --- | --- | --- |
-| `AI_GATEWAY_API_KEY` | Ya (kecuali OIDC Vercel aktif) | Kunci AI Gateway untuk `tencent/hy4.1-flash` dan Exa Search. Server-side. |
+| `ZROUTER_API_KEY` | Ya | Kunci `zr_...` untuk model `subq-savant-1.5`. Server-side. |
+| `ZROUTER_BASE_URL`, `ZROUTER_MODEL` | Opsional | Default `https://api.zrouter.dev/v1` dan `subq-savant-1.5`. |
+| `PARALLEL_MCP_URL`, `PARALLEL_MODEL_NAME` | Opsional | Default `https://search.parallel.ai/mcp` dan `subq-savant-1.5`. |
 | `BLOB_READ_WRITE_TOKEN` | Ya untuk upload lokal / fallback | Token read-write Blob Private. Di Vercel, OIDC (`BLOB_STORE_ID` + `VERCEL_OIDC_TOKEN`) ditambahkan otomatis saat store dihubungkan. |
 | `UPLOAD_SIGNING_SECRET` | Opsional, disarankan | Rahasia HMAC pengikat upload→check. Tanpa ini, diturunkan dari kredensial server. |
 | `UPSTASH_REDIS_REST_URL` | Opsional, disarankan produksi | Rate limiter serverless bersama. |
@@ -80,7 +81,7 @@ Jangan pernah membuat atau meng-commit `.env.local`. Semua file `.env*` dikecual
    ```
 2. Di Vercel: **Add New → Project → Import** repository tersebut.
 3. Buat **Vercel Blob Private Store** (Storage → Create Storage → Blob → Access: Private), hubungkan ke proyek, dan aktifkan read-write token untuk keperluan presigned upload.
-4. Isi environment variables sesuai tabel di atas (min. `AI_GATEWAY_API_KEY`; Blob otomatis lewat OIDC atau `BLOB_READ_WRITE_TOKEN`).
+4. Isi environment variables sesuai tabel di atas (min. `ZROUTER_API_KEY`; Blob otomatis lewat OIDC atau `BLOB_READ_WRITE_TOKEN`). Parallel Search tidak memerlukan API key.
 5. Deploy. Vercel menjalankan `npm run build` dan `next start` otomatis sebagai Vercel Functions.
 
 Panduan lengkap: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/API.md`](docs/API.md), [`docs/PRIVACY.md`](docs/PRIVACY.md), [`PLAN.md`](PLAN.md).

@@ -29,9 +29,9 @@ export default function PrivacyPage() {
           <h2 className="text-lg font-semibold">Data yang diproses</h2>
           <p className="text-muted">
             Saat kamu menggunakan kolom pemeriksaan, teks dan (jika dilampirkan)
-            satu gambar dikirim ke backend untuk dianalisis oleh Tencent HY4.1
-            Flash melalui Vercel AI Gateway dan dibandingkan dengan hasil
-            pencarian web aktual. Alamat IP digunakan semata-mata untuk
+            satu gambar dikirim ke backend untuk dianalisis oleh model AI SubQ
+            Savant 1.5 melalui zrouter dan dibandingkan dengan hasil pencarian
+            web aktual (Parallel Search). Alamat IP digunakan semata-mata untuk
             pembatasan laju permintaan (rate limiting).
           </p>
         </section>
@@ -61,8 +61,8 @@ export default function PrivacyPage() {
         <section className="space-y-2">
           <h2 className="text-lg font-semibold">Pihak ketiga</h2>
           <p className="text-muted">
-            Pemrosesan model dan pencarian web dijalankan melalui Vercel AI
-            Gateway. Penyimpanan sementara memakai Vercel Blob. Jika rate
+            Pemrosesan model dijalankan melalui zrouter, pencarian web melalui
+            Parallel Search, dan penyimpanan sementara memakai Vercel Blob. Jika rate
             limiting eksternal diaktifkan, Upstash menerima IP untuk keperluan
             pembatasan permintaan. Kredensial layanan ini hanya berada di sisi
             server.
