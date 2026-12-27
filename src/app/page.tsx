@@ -5,7 +5,7 @@ const STEPS = [
     number: '01',
     title: 'Masukkan informasi',
     description:
-      'Tempel klaim, berita, percakapan, atau unggah satu foto. Tidak perlu membuat akun.',
+      'Tempel klaim, berita, atau percakapan; bisa juga tambahkan satu foto. Tidak perlu akun.',
   },
   {
     number: '02',

@@ -115,10 +115,11 @@ export function ImageUploader({
             type="button"
             disabled={disabled || checking}
             onClick={() => inputRef.current?.click()}
-            className="mt-1 text-sm font-medium text-accent hover:text-accent-dark underline underline-offset-4 disabled:opacity-50"
+            className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-dark disabled:opacity-50"
           >
-            pilih dari perangkat
+            Pilih Foto
           </button>
+          <p className="mt-2 text-xs text-muted/70">atau tarik &amp; lepas di sini</p>
           <p className="mt-2 text-xs text-muted/80">
             Maksimal 1 foto · JPG, JPEG, PNG, WebP · maks. 5 MB
           </p>

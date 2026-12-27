@@ -43,3 +43,20 @@ body {
 .animate-fade-up {
   animation: fade-up 260ms ease-out both;
 }
+
+@keyframes pulse-bar {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-pulse-bar {
+  animation: pulse-bar 1.2s ease-in-out infinite;
+}
+
+section[id^='result-'] {
+  scroll-margin-top: 5.5rem;
+}
